@@ -26,7 +26,7 @@ pinned: false
 [![OpenAI Compatible](https://img.shields.io/badge/API-OpenAI%20Compatible-412991?style=flat-square)](https://platform.openai.com/docs/api-reference)
 [![Anthropic Compatible](https://img.shields.io/badge/API-Anthropic%20Compatible-D97706?style=flat-square)](https://docs.anthropic.com)
 
-**A high-performance, self-hosted AI proxy server that translates Google Gemini, DeepSeek (V3 & R1 with automatic PoW solver), and ChatGPT web sessions into fully OpenAI-compatible and Anthropic-compatible API endpoints — complete with real-time `reasoning_content` (thinking) streams and a beautiful Persian admin dashboard.**
+**A high-performance, self-hosted AI proxy server that translates Google Gemini, DeepSeek (V3 & R1 with automatic PoW solver), and ChatGPT web sessions into fully OpenAI-compatible and Anthropic-compatible API endpoints — complete with real-time `reasoning_content` (thinking) streams and a beautiful admin dashboard.**
 
 <br>
 <img src="docs/dashboard_panel.jpg" alt="Admin Dashboard" width="100%">
@@ -57,7 +57,7 @@ pinned: false
 | 🔄 **Account Pooling** | Round-robin load balancing + automatic cooldown failover across all accounts |
 | 🍪 **Cookie Auto-Refresh** | Background task validates & refreshes session cookies automatically |
 | 🗝️ **API Key Auth** | Generate/revoke `sk-omni-...` keys with full audit trail |
-| 📊 **Admin Dashboard** | Glassmorphic dark-mode Persian UI with live traffic charts and playground |
+| 📊 **Admin Dashboard** | Glassmorphic dark-mode UI with live traffic charts and playground |
 | 🧪 **59 Automated Tests** | 100% passing test coverage (`59/59`) across routes, engines, tool calling, and proxies |
 | 🖼️ **Multi-modal** | Image input support via Gemini Vision models |
 | 🐋 **Docker Ready** | Multi-stage Dockerfile + compose + Render Blueprint |
