@@ -96,7 +96,7 @@ def create_app() -> FastAPI:
         secret_key=settings.admin_secret_key,
         session_cookie="omnibridge_session",
         max_age=86400,           # 24 hours
-        https_only=False,        # set True in production with TLS
+        https_only=settings.session_cookie_secure,  # SESSION_COOKIE_SECURE=true behind TLS
         same_site="lax",
     )
     app.add_middleware(
@@ -116,7 +116,8 @@ def create_app() -> FastAPI:
     # ── Routers ────────────────────────────────────────────────────────────
     app.include_router(openai_router)
     app.include_router(anthropic_router)
-    app.include_router(google_proxy_router)
+    if settings.google_proxy_enabled:  # unauthenticated relay, off by default
+        app.include_router(google_proxy_router)
     app.include_router(admin_router)
 
     @app.get("/", include_in_schema=False)

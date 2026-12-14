@@ -891,9 +891,21 @@ def test_gemini_api_payload_generation_config():
     assert payload["generationConfig"]["maxOutputTokens"] == 2048
 
 
-def test_google_proxy_requires_api_key():
+def test_google_proxy_disabled_by_default():
+    # The relay is unauthenticated, so it only exists when GOOGLE_PROXY_ENABLED is set
+    app = create_app()
+    with TestClient(app) as client:
+        r = client.post(
+            "/google/v1beta/models/gemini-pro:generateContent",
+            json={"contents": [{"parts": [{"text": "Hello"}]}]}
+        )
+        assert r.status_code == 404
+
+
+def test_google_proxy_requires_api_key(monkeypatch):
     from unittest.mock import patch, AsyncMock
     import httpx
+    monkeypatch.setattr("app.config.settings.google_proxy_enabled", True)
     app = create_app()
     with TestClient(app) as client:
         fake_response = httpx.Response(
@@ -911,9 +923,10 @@ def test_google_proxy_requires_api_key():
             assert "error" in r.json()
 
 
-def test_google_proxy_with_valid_key_and_mock():
+def test_google_proxy_with_valid_key_and_mock(monkeypatch):
     from unittest.mock import patch, AsyncMock
     import httpx
+    monkeypatch.setattr("app.config.settings.google_proxy_enabled", True)
     app = create_app()
     with TestClient(app) as client:
         fake_response = httpx.Response(
@@ -932,6 +945,33 @@ def test_google_proxy_with_valid_key_and_mock():
             called_req = mock_send.call_args[0][0]
             assert "generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent" in str(called_req.url)
             assert "key=AIzaTestKey" in str(called_req.url)
+
+
+def test_env_api_keys_replace_public_default_keys(tmp_path, monkeypatch):
+    # With a private key supplied, the public defaults must not exist on a fresh database
+    monkeypatch.setenv("OMNIBRIDGE_API_KEYS", "sk-omni-private-test-key")
+    monkeypatch.setattr("app.database._DB_PATH", str(tmp_path / "env_keys.db"))
+
+    async def _test():
+        await init_db()
+        assert await validate_api_key("sk-test") is False
+        assert await validate_api_key("sk-omni-default") is False
+        assert await validate_api_key("sk-omni-private-test-key") is True
+
+    asyncio.run(_test())
+
+
+def test_admin_session_cookie_secure_flag(monkeypatch):
+    from app.config import settings
+    monkeypatch.setattr("app.config.settings.session_cookie_secure", True)
+    app = create_app()
+    with TestClient(app) as client:
+        r = client.post(
+            "/admin/api/login",
+            json={"username": settings.admin_username, "password": settings.admin_password},
+        )
+        assert r.status_code == 200
+        assert "secure" in r.headers.get("set-cookie", "").lower()
 
 
 def test_account_fail_count_increments():

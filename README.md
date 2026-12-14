@@ -130,7 +130,10 @@ docker run -d -p 8000:8000 \
 | `ADMIN_USERNAME` | `admin` | Admin dashboard username |
 | `ADMIN_PASSWORD` | `changeme` | Admin dashboard password (**change this!**) |
 | `ADMIN_SECRET_KEY` | `supersecretkey` | Session signing key (use a long random string) |
+| `OMNIBRIDGE_API_KEYS` | _(unset)_ | Private API keys (comma separated). When set, the public default keys are **not** created |
+| `SESSION_COOKIE_SECURE` | `false` | Mark the admin session cookie HTTPS-only (**enable behind HTTPS**) |
 | `GEMINI_ENABLED` | `true` | Enable Gemini provider |
+| `GOOGLE_PROXY_ENABLED` | `false` | Unauthenticated `/google/*` relay to the official Google API — off by default |
 | `DATABASE_PATH` | `./data/omnibridge.db` | SQLite database path |
 | `PORT` | `8000` | Server port |
 | `LOG_LEVEL` | `info` | Logging verbosity |
@@ -241,7 +244,7 @@ Access at `http://localhost:8000/admin`
 1. Fork this repository
 2. Click the button above (or go to [render.com](https://dashboard.render.com) → New → Web Service → connect your fork)
 3. Set runtime to **Docker**
-4. Add environment variables: `ADMIN_PASSWORD`, `ADMIN_SECRET_KEY`
+4. Add environment variables: `ADMIN_PASSWORD`, `ADMIN_SECRET_KEY`, `OMNIBRIDGE_API_KEYS` and `SESSION_COOKIE_SECURE=true`
 5. Click **Create Web Service** — your proxy is live!
 
 ### Railway
@@ -307,7 +310,7 @@ OmniBridge/
 - **Change** `ADMIN_PASSWORD` and `ADMIN_SECRET_KEY` before any public deployment
 - Never commit `.env` to version control (it's in `.gitignore`)
 - In production, run behind a reverse proxy (nginx / Caddy) with TLS termination
-- The default `sk-test` key is for local development only — revoke or replace it in production
+- The default `sk-test` key is for local development only — set `OMNIBRIDGE_API_KEYS` on public deployments so it is never created (or revoke it in production)
 - Gemini cookies are stored encrypted-equivalent in SQLite; rotate them via the admin panel periodically
 
 ## 🧪 Running Tests

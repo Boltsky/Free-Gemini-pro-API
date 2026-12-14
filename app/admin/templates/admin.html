@@ -530,9 +530,9 @@
         </div>
 
         <div class="card" style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.3)">
-          <div style="font-size:0.8rem;color:var(--accent-success);font-weight:700;margin-bottom:0.4rem">2️⃣ API Key (default key)</div>
-          <code class="mono ltr" style="display:block;background:var(--bg-deep);padding:0.6rem 0.8rem;border-radius:6px;font-size:0.95rem;color:#fff;margin-bottom:0.75rem">sk-test</code>
-          <button class="btn btn-success btn-sm" style="width:100%" onclick="navigator.clipboard.writeText('sk-test');toast('API key copied!','success')">Copy API Key</button>
+          <div style="font-size:0.8rem;color:var(--accent-success);font-weight:700;margin-bottom:0.4rem">2️⃣ API Key (active key)</div>
+          <code id="integration-api-key" class="mono ltr active-key-value" style="display:block;background:var(--bg-deep);padding:0.6rem 0.8rem;border-radius:6px;font-size:0.95rem;color:#fff;margin-bottom:0.75rem">sk-test</code>
+          <button class="btn btn-success btn-sm" style="width:100%" onclick="navigator.clipboard.writeText(document.getElementById('integration-api-key').textContent);toast('API key copied!','success')">Copy API Key</button>
         </div>
 
         <div class="card" style="background:rgba(168,85,247,0.08);border:1px solid rgba(168,85,247,0.3)">
@@ -616,7 +616,7 @@
           <div style="margin-bottom:0.75rem">
             <strong style="color:var(--accent-primary)">3.</strong> In the <strong>OpenAI API Key</strong> section:
             <ul style="margin-top:0.4rem;padding-left:1.5rem">
-              <li>Paste the API key: <code class="mono" style="background:var(--bg-deep);padding:0.1rem 0.4rem;border-radius:4px;color:#fff">sk-test</code></li>
+              <li>Paste the API key: <code class="mono active-key-value" style="background:var(--bg-deep);padding:0.1rem 0.4rem;border-radius:4px;color:#fff">sk-test</code></li>
               <li>Enable <strong>Override OpenAI Base URL</strong> and enter the server address: <code class="mono" style="background:var(--bg-deep);padding:0.1rem 0.4rem;border-radius:4px;color:#fff">http://localhost:8000/v1</code></li>
             </ul>
           </div>
@@ -1089,6 +1089,8 @@ async function loadKeys() {
       if (pgInput && (!pgInput.value || pgInput.value === 'sk-test')) {
         pgInput.value = activeKey.key_value;
       }
+      // Keep the Integration tab's copy card and Cursor guide on a key that works
+      document.querySelectorAll('.active-key-value').forEach(el => el.textContent = activeKey.key_value);
     }
     const rows = keys.filter(k=>!k.revoked).map(k => `<tr>
       <td>${k.label||'-'}</td>

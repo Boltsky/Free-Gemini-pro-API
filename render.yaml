@@ -15,6 +15,11 @@ services:
         generateValue: true
       - key: ADMIN_SECRET_KEY
         generateValue: true
+      # A private API key also stops the public default keys from being created
+      - key: OMNIBRIDGE_API_KEYS
+        generateValue: true
+      - key: SESSION_COOKIE_SECURE
+        value: "true"
       - key: GEMINI_ENABLED
         value: "true"
       - key: LOG_LEVEL

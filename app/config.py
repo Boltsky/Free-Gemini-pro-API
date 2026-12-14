@@ -73,11 +73,16 @@ class Settings(BaseSettings):
     admin_username: str = "admin"
     admin_password: str = "changeme"
     admin_secret_key: str = "supersecretkey-change-in-production"
+    session_cookie_secure: bool = False  # HTTPS-only admin session cookie; enable behind TLS
 
     # Provider toggles (env-level defaults; can be overridden in DB at runtime)
     gemini_enabled: bool = True
     deepseek_enabled: bool = True
     chatgpt_enabled: bool = True
+
+    # Pass-through relay to the official Google API. It is unauthenticated, so it
+    # stays off unless explicitly enabled.
+    google_proxy_enabled: bool = False
 
     # Anti-Ban Shield & Proxy Settings
     gemini_proxy: Optional[str] = None

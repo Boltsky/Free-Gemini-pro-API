@@ -107,16 +107,18 @@ async def init_db() -> None:
         await db.execute("DELETE FROM accounts WHERE provider NOT IN ('gemini', 'deepseek', 'chatgpt')")
         await db.execute("DELETE FROM provider_config WHERE provider NOT IN ('gemini', 'deepseek', 'chatgpt')")
 
-        # Seed default API keys if none exist
-        async with db.execute("SELECT COUNT(*) as cnt FROM api_keys") as cur:
-            row = await cur.fetchone()
-            if row and row["cnt"] == 0:
-                now = time.time()
-                for key_val, label in [("sk-test", "Default Test Key"), ("sk-omni-default", "Default Omni Key")]:
-                    await db.execute(
-                        "INSERT INTO api_keys (key_value, label, created_at) VALUES (?, ?, ?)",
-                        (key_val, label, now),
-                    )
+        # Seed default API keys if none exist. Both keys are public (they ship in the
+        # source), so they are skipped whenever private keys are supplied via env var.
+        if not os.environ.get("OMNIBRIDGE_API_KEYS"):
+            async with db.execute("SELECT COUNT(*) as cnt FROM api_keys") as cur:
+                row = await cur.fetchone()
+                if row and row["cnt"] == 0:
+                    now = time.time()
+                    for key_val, label in [("sk-test", "Default Test Key"), ("sk-omni-default", "Default Omni Key")]:
+                        await db.execute(
+                            "INSERT INTO api_keys (key_value, label, created_at) VALUES (?, ?, ?)",
+                            (key_val, label, now),
+                        )
 
         # Seed from Environment Variables (for ephemeral deployments like Render/Docker)
         for env_var, p_name in [
